@@ -23,15 +23,11 @@ node outputs/Windows/verify.mjs
 node outputs/Windows/server.cjs
 ```
 
-## Hosted edition
+## Cloudflare Workers demo
 
-The hosted edition uses managed ChatGPT identity. Each account must be permitted to use this private site and can enroll in one portal. Password recovery is handled by the identity provider. Sharing a listing or invitation does not grant website access. The Windows build is independent and has its own two-step sign-in.
+Deploy this branch with Node 24, npm run build and npx wrangler deploy. Use Workers, not a static Pages site. Wrangler needs permission to provision a D1 database named briefready-demo-db. No R2 subscription or ChatGPT credentials are needed. The Worker creates the initial tables idempotently on first API access. Avoid pointing it at any existing database. D1 usage limits still apply. No paid services are required for the demo.
 
-For a hosted development checkout, run `npm run build`, then execute each SQL migration once against a clean local D1 database in order before starting `npm run dev`. Use the managed deployment workflow for hosted migrations. Development preview has a single development identity.
+Open the client portal in a normal window and the freelancer portal in a separate browser profile. Browser cookies represent guest sessions for seven days. This is a public demo for sample data only. Listings are public to demo participants. Never enter private information. Losing your cookie loses access and does not delete records. Clear test records from D1 after judging. Meetings use direct WebRTC unless additional services are configured.
 
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_aromatic_scarlet_spider.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_bored_mentor.sql
-```
-
-[System design and test coverage](SYSTEM-DESIGN.md) describes the data flows, optional services and limits. Design proposals in the exported docs folder include future features. Check the walkthrough for current behavior.
+The deployment branch differs from the original hosted edition in SYSTEM-DESIGN.md. It uses temporary browser identities instead of managed sign-in and stores files as chunks in D1. The Windows release keeps its own login flow. For production, add verified accounts, upload quotas, retention and abuse controls first.
+Run `node scripts/test-worker.mjs` after building to check two isolated sessions, private signaling and attachment transfers with local Miniflare.
