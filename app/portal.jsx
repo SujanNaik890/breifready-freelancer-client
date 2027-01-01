@@ -30,8 +30,6 @@ const choices = [
     link: "/freelancer",
   },
 ];
-const resetHelp =
-  "https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password";
 function AuthForm({ role, session, initial = "login", close }) {
   const [mode, set] = useState(initial),
     [result, save] = useState(null),
@@ -333,11 +331,6 @@ export default function Portal({ role, local = false, provider }) {
                   <LogOut />
                   Sign out
                 </button>
-              ) : !local && active ? (
-                <a href={provider.signOut} target="_top" className="alt">
-                  <LogOut />
-                  Sign out
-                </a>
               ) : (
                 <a href="/" className="link">
                   Switch portal
@@ -416,7 +409,9 @@ export default function Portal({ role, local = false, provider }) {
                 <span className="br-action">
                   {session?.role === role
                     ? "Open " + role.toLowerCase() + " workspace"
-                    : role + " login"}
+                    : local
+                      ? role + " login"
+                      : "Try " + role.toLowerCase() + " portal"}
                 </span>
               </a>
             ))}
@@ -485,37 +480,29 @@ export default function Portal({ role, local = false, provider }) {
             )
           ) : (
             <div className="stack">
-              <h2>{role} sign in</h2>
+              <h2>Try the {role.toLowerCase()} portal</h2>
+              <p>
+                This demo uses a seven-day browser session. Use sample data
+                only. Public listings are visible to other visitors.
+              </p>
+              <p>
+                Choose one role per browser profile. Open an incognito window
+                for the other role.
+              </p>
               {provider.name ? (
-                <>
-                  <p>
-                    Continue with the ChatGPT account signed in as{" "}
-                    <strong>{provider.name}</strong>.
-                  </p>
-                  <button className="primary" onClick={() => enter(true)}>
-                    Continue as {role.toLowerCase()}
-                  </button>
-                </>
+                <button className="primary" onClick={() => enter(true)}>
+                  Continue as {role.toLowerCase()}
+                </button>
               ) : (
-                <a className="primary" target="_top" href={provider.signIn}>
-                  Sign in with ChatGPT
-                </a>
+                <p>Reload with cookies enabled.</p>
               )}
-              <a
-                className="link"
-                target="_blank"
-                rel="noopener noreferrer"
-                href={resetHelp}
-              >
-                Forgot password?
-              </a>
             </div>
           )}
           <div className="br-security">
             <LockKeyhole />
             {local
               ? "Local account · Two-step verification"
-              : "Your ChatGPT account secures this workspace"}
+              : "Guest session · No password recovery"}
           </div>
         </div>
       </div>
